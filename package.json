@@ -1,0 +1,24 @@
+{
+  "name": "member-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "信息库会员系统 — 全栈逐日实战项目",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @member-hub/server",
+    "build": "npm run build -w @member-hub/server",
+    "typecheck": "tsc -p apps/server/tsconfig.json --noEmit",
+    "test": "echo \"[member-hub] tests will be added on Day 12\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

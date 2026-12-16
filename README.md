@@ -1,0 +1,65 @@
+# 信息库会员系统（member-hub）
+
+全栈逐日实战项目。从 0 开始，按 `notes/member-hub/逐日推进计划.md` 一天天完善，最终落地为一个线上可访问的会员管理系统。
+
+## 当前进度
+
+- [x] **Day 1** — monorepo 骨架 + 零依赖 `/health` 服务
+- [ ] Day 2 — 数据建模（Prisma schema + seed）
+- [ ] Day 3 — Web 框架与统一约定
+- [ ] Day 4 — 注册登录与 JWT
+- [ ] Day 5 — 会员 CRUD
+- [ ] Day 6 — RBAC 权限
+- [ ] Day 7 — 前端骨架
+- [ ] Day 8 — 登录页与路由守卫
+- [ ] Day 9 — 会员管理页面
+- [ ] Day 10 — 联调与类型共享
+- [ ] Day 11 — 日志与错误处理
+- [ ] Day 12 — 接口测试
+- [ ] Day 13 — 容器化
+- [ ] Day 14 — CI 流水线
+- [ ] Day 15 — 配置与环境
+- [ ] Day 16 — 部署上线
+- [ ] Day 17 — 架构文档
+- [ ] Day 18 — 安全与性能自检
+- [ ] Day 19 — 待深化清单整理
+- [ ] Day 20 — 复盘与简历升级
+
+## Day 1 快速启动
+
+```bash
+npm install          # 安装 workspace 依赖（Windows 下无需额外包管理器）
+npm run dev          # 启动 server（tsx watch，改代码自动重启）
+```
+
+另开一个终端验证：
+
+```bash
+curl http://localhost:3000/health
+# 期望返回：{"status":"ok","service":"member-hub-server",...}
+```
+
+类型检查：
+
+```bash
+npm run typecheck
+```
+
+## 目录结构
+
+```
+member-hub/
+├── apps/
+│   └── server/        # Node 服务端（Day 1 起）
+│       └── src/index.ts
+├── packages/
+│   └── shared/        # 前后端共享类型（Day 10 扩展）
+│       └── src/index.ts
+├── package.json       # npm workspaces 根配置
+└── tsconfig.base.json # 共享 TS 基础配置
+```
+
+## 约定
+
+- 每完成一天，勾选上面的进度项，并在 `notes/member-hub/逐日推进计划.md` 的进度表打勾。
+- 遇到"能用但没懂"的点，记进 `notes/待深化清单.md`，留给阶段二专题，不阻塞当天推进。

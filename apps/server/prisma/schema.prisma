@@ -1,0 +1,60 @@
+// Day 2：会员系统数据模型 —— User / Role / Permission / Member 四表 + RBAC 关联。
+// 原则：够用即可。索引、事务、隔离级别等深度内容留到阶段二专题 B。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+/// 用户：登录主体，归属一个角色
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Day 4 接入 bcrypt 后存哈希
+  name      String
+  roleId    Int
+  role      Role     @relation(fields: [roleId], references: [id])
+  members   Member[] @relation("MemberCreator") // 该用户创建的会员
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([roleId])
+}
+
+/// 角色：RBAC 的中间层，一个角色可拥有多个权限
+model Role {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique // 如 admin / member
+  description String?
+  users       User[]
+  permissions Permission[]
+  createdAt   DateTime    @default(now())
+}
+
+/// 权限：最小授权单位，如 member:read / member:delete
+model Permission {
+  id          Int    @id @default(autoincrement())
+  code        String @unique // 权限标识
+  description String?
+  roles       Role[]
+}
+
+/// 会员：被管理的业务实体，记录创建人
+model Member {
+  id          Int      @id @default(autoincrement())
+  name        String
+  email       String   @unique
+  phone       String?
+  company     String?
+  status      String   @default("active") // active / inactive，够用即可
+  createdById Int
+  createdBy   User     @relation("MemberCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdById])
+}

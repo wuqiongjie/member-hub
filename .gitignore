@@ -12,6 +12,10 @@ build/
 .env.*
 !.env.example
 
+# SQLite 本地数据库（由 migration + seed 重建，不进版本管理）
+*.db
+*.db-journal
+
 # 日志与运行时
 *.log
 npm-debug.log*

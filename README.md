@@ -5,7 +5,7 @@
 ## 当前进度
 
 - [x] **Day 1** — monorepo 骨架 + 零依赖 `/health` 服务
-- [ ] Day 2 — 数据建模（Prisma schema + seed）
+- [x] Day 2 — 数据建模（Prisma schema + seed）
 - [ ] Day 3 — Web 框架与统一约定
 - [ ] Day 4 — 注册登录与 JWT
 - [ ] Day 5 — 会员 CRUD
@@ -44,6 +44,15 @@ curl http://localhost:3000/health
 ```bash
 npm run typecheck
 ```
+
+重建数据库（换机器或重置数据时）：
+
+```bash
+npm run prisma:migrate -w @member-hub/server   # 应用迁移 + 生成 client
+npm run seed -w @member-hub/server              # 灌入初始数据（4 权限/2 角色/4 用户/3 会员）
+```
+
+> 数据库 `apps/server/prisma/dev.db` 不进 Git，靠迁移文件 + seed 脚本重建。
 
 ## 目录结构
 

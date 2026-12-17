@@ -6,7 +6,7 @@
 
 - [x] **Day 1** — monorepo 骨架 + 零依赖 `/health` 服务
 - [x] Day 2 — 数据建模（Prisma schema + seed）
-- [ ] Day 3 — Web 框架与统一约定
+- [x] Day 3 — Web 框架（Express 5）与统一响应约定
 - [ ] Day 4 — 注册登录与 JWT
 - [ ] Day 5 — 会员 CRUD
 - [ ] Day 6 — RBAC 权限
@@ -25,7 +25,7 @@
 - [ ] Day 19 — 待深化清单整理
 - [ ] Day 20 — 复盘与简历升级
 
-## Day 1 快速启动
+## 快速启动
 
 ```bash
 npm install          # 安装 workspace 依赖（Windows 下无需额外包管理器）
@@ -36,8 +36,16 @@ npm run dev          # 启动 server（tsx watch，改代码自动重启）
 
 ```bash
 curl http://localhost:3000/health
-# 期望返回：{"status":"ok","service":"member-hub-server",...}
+# HTTP 200：{"code":0,"data":{"status":"ok","service":"member-hub-server",...},"message":"ok"}
+
+curl http://localhost:3000/health/db
+# HTTP 200：{"code":0,"data":{"members":3,"users":4},"message":"ok"}
+
+curl http://localhost:3000/not-exists
+# HTTP 404：{"code":404,"data":null,"message":"Not Found: GET /not-exists"}
 ```
+
+响应统一为 `{code, data, message}`；成功 `code=0`，错误 `code` 与 HTTP 状态码一致。`/health/db` 是 Day 3 的临时验收接口，Day 18 前会移除或加鉴权。
 
 类型检查：
 
@@ -59,13 +67,20 @@ npm run seed -w @member-hub/server              # 灌入初始数据（4 权限/
 ```
 member-hub/
 ├── apps/
-│   └── server/        # Node 服务端（Day 1 起）
-│       └── src/index.ts
+│   └── server/                  # Node 服务端
+│       └── src/
+│           ├── index.ts         # 启动入口 + 数据库自检
+│           ├── app.ts           # Express 应用装配
+│           ├── errors.ts        # HttpError
+│           ├── lib/prisma.ts    # Prisma Client 单例
+│           └── middlewares/
+│               ├── response.ts  # res.ok / res.fail 统一响应
+│               └── error.ts     # 404 兜底 + 错误中间件
 ├── packages/
-│   └── shared/        # 前后端共享类型（Day 10 扩展）
-│       └── src/index.ts
-├── package.json       # npm workspaces 根配置
-└── tsconfig.base.json # 共享 TS 基础配置
+│   └── shared/                  # 前后端共享类型（Day 10 扩展）
+│       └── src/index.ts         # ApiResponse / HealthResponse
+├── package.json                 # npm workspaces 根配置
+└── tsconfig.base.json           # 共享 TS 基础配置
 ```
 
 ## 约定

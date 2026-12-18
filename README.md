@@ -69,6 +69,15 @@ curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
 npm run typecheck
 ```
 
+接口测试（Vitest + Supertest，9 个用例）：
+
+```bash
+npm test              # 跑一次全部用例
+npm run test:watch    # 监听模式
+```
+
+测试在独立的 `test.db` 上运行（由 `test/global-setup.ts` 从 `dev.db` 复制），不会污染开发库。新增接口时请同步补充用例。
+
 重建数据库（换机器或重置数据时）：
 
 ```bash
@@ -97,10 +106,14 @@ member-hub/
 │           │   ├── error.ts     # 404 兜底 + 错误中间件
 │           │   └── auth.ts      # 鉴权中间件，注入 req.user
 │           └── routes/
-│               └── auth.ts      # register / login / me
+│               ├── auth.ts      # register / login / me
+│               └── auth.test.ts # 接口测试（9 个用例）
 ├── packages/
 │   └── shared/                  # 前后端共享类型（Day 10 扩展）
 │       └── src/index.ts         # ApiResponse / HealthResponse / 鉴权 DTO
+├── test/
+│   └── global-setup.ts          # 从 dev.db 复制出干净的 test.db
+├── vitest.config.mts            # Vitest 配置（测试库路径、并行策略）
 ├── package.json                 # npm workspaces 根配置
 └── tsconfig.base.json           # 共享 TS 基础配置
 ```

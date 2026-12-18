@@ -1,9 +1,13 @@
 // Day 2 seed：造权限、角色、1 管理员 + 3 会员用户，以及几条示例会员数据。
-// 注意：密码目前是占位值，Day 4 接入 bcrypt 后改为哈希再重新 seed。
+// Day 4 更新：占位密码改为 bcrypt 哈希，复用服务端同一函数保证 cost 一致。
 
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/lib/password.js';
 
 const prisma = new PrismaClient();
+
+// 所有 seed 用户统一明文密码，便于本地登录验收；生产数据绝不会这样设置。
+const SEED_PASSWORD = 'Seed@123456';
 
 async function main(): Promise<void> {
   // 清空（按外键依赖顺序，SQLite 下先删子表）
@@ -38,11 +42,13 @@ async function main(): Promise<void> {
     },
   });
 
-  // 用户：1 管理员 + 3 会员
+  // 用户：1 管理员 + 3 会员。共用同一明文密码，预计算一次哈希即可复用。
+  const passwordHash = await hashPassword(SEED_PASSWORD);
+
   const admin = await prisma.user.create({
     data: {
       email: 'admin@member-hub.dev',
-      password: 'PLAINTEXT_PLACEHOLDER',
+      password: passwordHash,
       name: '系统管理员',
       roleId: adminRole.id,
     },
@@ -53,7 +59,7 @@ async function main(): Promise<void> {
       prisma.user.create({
         data: {
           email: `member${i + 1}@member-hub.dev`,
-          password: 'PLAINTEXT_PLACEHOLDER',
+          password: passwordHash,
           name,
           roleId: memberRole.id,
         },

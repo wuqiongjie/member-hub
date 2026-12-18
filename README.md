@@ -7,7 +7,7 @@
 - [x] **Day 1** — monorepo 骨架 + 零依赖 `/health` 服务
 - [x] Day 2 — 数据建模（Prisma schema + seed）
 - [x] Day 3 — Web 框架（Express 5）与统一响应约定
-- [ ] Day 4 — 注册登录与 JWT
+- [x] **Day 4** — 注册登录与 JWT（bcrypt 哈希 + JWT 鉴权 + `/me`）
 - [ ] Day 5 — 会员 CRUD
 - [ ] Day 6 — RBAC 权限
 - [ ] Day 7 — 前端骨架
@@ -45,7 +45,23 @@ curl http://localhost:3000/not-exists
 # HTTP 404：{"code":404,"data":null,"message":"Not Found: GET /not-exists"}
 ```
 
-响应统一为 `{code, data, message}`；成功 `code=0`，错误 `code` 与 HTTP 状态码一致。`/health/db` 是 Day 3 的临时验收接口，Day 18 前会移除或加鉴权。
+鉴权接口（Day 4）：
+
+```bash
+# 登录（seed 用户统一密码 Seed@123456）→ 200，data 含 token 与 user
+curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"admin@member-hub.dev","password":"Seed@123456"}'
+
+# 注册 → 201，注册即登录态，直接返回 token
+curl -X POST http://localhost:3000/auth/register -H "Content-Type: application/json" \
+  -d '{"email":"new@example.com","password":"hello123","name":"New User"}'
+
+# 当前用户：不带 token → 401；带 token → 200
+curl http://localhost:3000/auth/me
+curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
+```
+
+响应统一为 `{code, data, message}`；成功 `code=0`，错误 `code` 与 HTTP 状态码一致。`/health/db` 是 Day 3 的临时验收接口，Day 18 前会移除或加鉴权。JWT secret 从环境变量 `JWT_SECRET` 读取，未设置时用开发默认值并在启动时警告。
 
 类型检查：
 
@@ -72,13 +88,19 @@ member-hub/
 │           ├── index.ts         # 启动入口 + 数据库自检
 │           ├── app.ts           # Express 应用装配
 │           ├── errors.ts        # HttpError
-│           ├── lib/prisma.ts    # Prisma Client 单例
-│           └── middlewares/
-│               ├── response.ts  # res.ok / res.fail 统一响应
-│               └── error.ts     # 404 兜底 + 错误中间件
+│           ├── lib/
+│           │   ├── prisma.ts    # Prisma Client 单例
+│           │   ├── password.ts  # bcrypt 哈希 / 校验
+│           │   └── token.ts     # JWT 签发 / 验签
+│           ├── middlewares/
+│           │   ├── response.ts  # res.ok / res.fail 统一响应
+│           │   ├── error.ts     # 404 兜底 + 错误中间件
+│           │   └── auth.ts      # 鉴权中间件，注入 req.user
+│           └── routes/
+│               └── auth.ts      # register / login / me
 ├── packages/
 │   └── shared/                  # 前后端共享类型（Day 10 扩展）
-│       └── src/index.ts         # ApiResponse / HealthResponse
+│       └── src/index.ts         # ApiResponse / HealthResponse / 鉴权 DTO
 ├── package.json                 # npm workspaces 根配置
 └── tsconfig.base.json           # 共享 TS 基础配置
 ```

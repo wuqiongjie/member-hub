@@ -6,6 +6,7 @@ import type { HealthResponse } from '@member-hub/shared';
 import { prisma } from './lib/prisma.js';
 import { responseMiddleware } from './middlewares/response.js';
 import { errorHandler, notFoundHandler } from './middlewares/error.js';
+import { authRouter } from './routes/auth.js';
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,9 @@ export function createApp() {
     };
     res.ok(payload);
   });
+
+  // Day 4：鉴权路由（注册 / 登录 / me）。挂在 404 兜底之前。
+  app.use('/auth', authRouter);
 
   // 临时验收接口：证明 Express 路由能读到 Prisma 数据。Day 18 前会移除或加鉴权。
   app.get('/health/db', async (_req, res) => {

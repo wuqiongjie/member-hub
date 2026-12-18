@@ -7,16 +7,16 @@ import type { ApiResponse } from '@member-hub/shared';
 declare global {
   namespace Express {
     interface Response {
-      ok: <T>(data: T, message?: string) => Response;
+      ok: <T>(data: T, message?: string, status?: number) => Response;
       fail: (status: number, message: string, data?: unknown) => Response;
     }
   }
 }
 
 export function responseMiddleware(_req: Request, res: Response, next: NextFunction): void {
-  res.ok = <T,>(data: T, message = 'ok'): Response => {
+  res.ok = <T,>(data: T, message = 'ok', status = 200): Response => {
     const body: ApiResponse<T> = { code: 0, data, message };
-    return res.status(200).json(body);
+    return res.status(status).json(body);
   };
 
   res.fail = (status: number, message: string, data: unknown = null): Response => {

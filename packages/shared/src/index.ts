@@ -13,3 +13,35 @@ export interface HealthResponse {
   uptime: number;
   timestamp: string;
 }
+
+// Day 4：鉴权相关 DTO。前后端共用，前端 Day 8 直接复用。
+export interface RegisterInput {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+// JWT payload：sub 存用户 id，role 存角色名，均非敏感信息。
+export interface JwtPayload {
+  sub: number;
+  email: string;
+  role: string;
+}
+
+// 对外暴露的用户，绝不包含 password。
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  role: { id: number; name: string };
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}

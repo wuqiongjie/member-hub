@@ -11,12 +11,16 @@
     "dev": "npm run dev -w @member-hub/server",
     "build": "npm run build -w @member-hub/server",
     "typecheck": "tsc -p apps/server/tsconfig.json --noEmit",
-    "test": "echo \"[member-hub] tests will be added on Day 12\""
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"
